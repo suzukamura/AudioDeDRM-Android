@@ -88,7 +88,18 @@ jobs:
           mkdir -p dist
           APK=$(find build -name '*.apk' -type f | head -1)
           test -n "$APK"
-          cp "$APK" dist/AudioDeDRM-Android-0.1.0-arm64.apk
+          BT="$ANDROID_SDK_ROOT/build-tools/34.0.0"
+          KS="$RUNNER_TEMP/debug.keystore"
+          keytool -genkeypair -noprompt -keystore "$KS" -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          "$BT/zipalign" -f 4 "$APK" "$RUNNER_TEMP/unsigned-aligned.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias androiddebugkey \
+            --ks-pass pass:android --key-pass pass:android \
+            --out dist/AudioDeDRM-Android-0.1.0-arm64.apk \
+            "$RUNNER_TEMP/unsigned-aligned.apk"
+          "$BT/apksigner" verify --verbose dist/AudioDeDRM-Android-0.1.0-arm64.apk | head -8
+          "$BT/aapt" dump badging dist/AudioDeDRM-Android-0.1.0-arm64.apk | head -3
           ls -lh dist
 
       - name: Upload APK
