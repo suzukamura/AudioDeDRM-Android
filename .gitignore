@@ -1,0 +1,8 @@
+build/
+build-host/
+dist/
+.gradle/
+local.properties
+*.apk
+*.aab
+__pycache__/

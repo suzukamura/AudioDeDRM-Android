@@ -1,0 +1,70 @@
+# AudioDeDRM for Android
+
+AudioDeDRM 的 Android 移植，基于 Qt 6 Widgets，复用桌面版的 KGM / NCM / QMC /
+汽水音乐解密核心。
+
+## 功能
+
+- 酷狗 KGM / KGMA / VPR
+- 网易云 NCM
+- QQ 音乐 QMC（v1/v2）
+- 汽水音乐 CENC MP4（需要 PlayAuth 或 32 位 hex 密钥）
+- Android Storage Access Framework 选择文件
+- 解密结果保存在应用私有目录，通过系统分享/打开
+
+## 安装
+
+从 Releases 下载 arm64 APK（需要 Android 8.0+）：
+
+```text
+AudioDeDRM-Android-0.1.0-arm64.apk
+```
+
+允许“安装未知来源应用”后安装。
+
+## 使用
+
+1. 点击“选择文件”，通过系统文件选择器选一个加密音频；
+2. 汽水音乐在“汽水密钥”填入 PlayAuth 或 32 位 hex；
+3. 点击“开始解锁”；
+4. 完成后点击“分享结果”，用音乐播放器打开或发送到其他应用。
+
+Android 的 SAF 会把文件复制到应用缓存再解密；输出位于应用私有目录，不直接写入
+公共音乐库，避免 scoped storage 权限问题。
+
+## 构建
+
+本地需要：
+
+- JDK 17
+- Android SDK（platform 35、build-tools 35、NDK 26.1）
+- Qt 6.11 for Android（arm64_v8a）与桌面 host Qt
+- CMake 3.21+、Ninja
+
+GitHub Actions 会构建 arm64 debug APK，见 `.github/workflows/android.yml`。
+
+手动命令示例：
+
+```bash
+export QT_HOST=$HOME/Qt/6.11.2/gcc_64
+export QT_ANDROID=$HOME/Qt/6.11.2/android_arm64_v8a
+cmake -S . -B build -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$QT_ANDROID/lib/cmake/Qt6/qt.toolchain.cmake" \
+  -DQT_HOST_PATH="$QT_HOST" \
+  -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
+  -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
+  -DANDROID_ABI=arm64-v8a
+cmake --build build --target apk --parallel
+```
+
+## 限制
+
+- 仅 arm64-v8a APK；未签名（debug）版本需要允许未知来源；
+- 汽水音乐需要每首曲目的 PlayAuth/密钥，文件本身不带 key；
+- 输出在应用私有目录，通过分享保存到公共目录；
+- 不支持桌面版的文件夹批量扫描/输出目录选择。
+
+## 许可证
+
+GPL-3.0-or-later。KGM/NCM/QMC/汽水算法与第三方组件声明见
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

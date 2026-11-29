@@ -1,0 +1,21 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/kgm">
+        <file alias="kgm.mask">resources/kgm.mask</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file alias="audiodedrm-16.png">resources/icons/audiodedrm-16.png</file>
+        <file alias="audiodedrm-24.png">resources/icons/audiodedrm-24.png</file>
+        <file alias="audiodedrm-32.png">resources/icons/audiodedrm-32.png</file>
+        <file alias="audiodedrm-48.png">resources/icons/audiodedrm-48.png</file>
+        <file alias="audiodedrm-64.png">resources/icons/audiodedrm-64.png</file>
+        <file alias="audiodedrm-72.png">resources/icons/audiodedrm-72.png</file>
+        <file alias="audiodedrm-96.png">resources/icons/audiodedrm-96.png</file>
+        <file alias="audiodedrm-128.png">resources/icons/audiodedrm-128.png</file>
+        <file alias="audiodedrm-256.png">resources/icons/audiodedrm-256.png</file>
+    </qresource>
+    <qresource prefix="/legal">
+        <file alias="LICENSE">LICENSE</file>
+        <file alias="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</file>
+    </qresource>
+</RCC>
