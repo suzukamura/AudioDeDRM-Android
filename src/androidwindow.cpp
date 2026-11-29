@@ -27,15 +27,6 @@
 
 namespace {
 
-QString inputFilter()
-{
-    return QStringLiteral(
-        "音频文件 (*.kgm *.kgma *.vpr *.kpm *.kgm.* *.kgma.* *.vpr.* *.kpm.* "
-        "*.ncm *.qmc0 *.qmc2 *.qmc3 *.qmcflac *.qmcogg *.tkm "
-        "*.mflac *.mflac0 *.mgg *.mgg0 *.mgg1 *.mggl *.bkcmp3 *.bkcflac *.bkcogg "
-        "*.bin *.mp4 *.m4a);;所有文件 (*)");
-}
-
 QString safeFileName(QString name, int sequence)
 {
     name = QUrl::fromPercentEncoding(name.toUtf8());
@@ -138,16 +129,23 @@ void AndroidWindow::addFile()
 {
     if (m_busy)
         return;
-    const QString source = QFileDialog::getOpenFileName(this, tr("选择加密音频"), QString(),
-                                                        inputFilter());
-    if (source.isEmpty())
+    // Android: intentionally no extension/MIME filter and multi-select enabled.
+    const QStringList sources = QFileDialog::getOpenFileNames(
+        this, tr("选择加密音频"), QString(), QString());
+    if (sources.isEmpty())
         return;
-    const QString local = copyToCache(source);
-    if (local.isEmpty())
-        return;
-    m_files << local;
-    m_list->addItem(QFileInfo(local).fileName());
-    m_status->setText(tr("已添加 %1 个文件").arg(m_files.size()));
+
+    int added = 0;
+    for (const QString &source : sources) {
+        const QString local = copyToCache(source);
+        if (local.isEmpty())
+            continue;
+        m_files << local;
+        m_list->addItem(QFileInfo(local).fileName());
+        ++added;
+    }
+    if (added > 0)
+        m_status->setText(tr("已添加 %1 个文件").arg(m_files.size()));
     updateUi();
 }
 

@@ -14,18 +14,18 @@ AudioDeDRM 的 Android 移植，基于 Qt 6 Widgets，复用桌面版的 KGM / N
 
 ## 安装
 
-从 [Releases](https://github.com/suzukamura/AudioDeDRM-Android/releases/tag/v0.1.0)
+从 [Releases](https://github.com/suzukamura/AudioDeDRM-Android/releases/tag/v0.1.1)
 下载 arm64 APK（最低 Android 6.0）：
 
 ```text
-AudioDeDRM-Android-0.1.0-arm64.apk
+AudioDeDRM-Android-0.1.1-arm64.apk
 ```
 
 允许“安装未知来源应用”后安装。
 
 ## 使用
 
-1. 点击“选择文件”，通过系统文件选择器选一个加密音频；
+1. 点击“选择文件”，通过系统文件选择器选任意文件（可多选，不加扩展名过滤）；
 2. 汽水音乐在“汽水密钥”填入 PlayAuth 或 32 位 hex；
 3. 点击“开始解锁”；
 4. 完成后点击“分享结果”，用音乐播放器打开或发送到其他应用。

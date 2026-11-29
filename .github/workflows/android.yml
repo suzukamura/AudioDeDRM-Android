@@ -96,10 +96,10 @@ jobs:
           "$BT/zipalign" -f 4 "$APK" "$RUNNER_TEMP/unsigned-aligned.apk"
           "$BT/apksigner" sign --ks "$KS" --ks-key-alias androiddebugkey \
             --ks-pass pass:android --key-pass pass:android \
-            --out dist/AudioDeDRM-Android-0.1.0-arm64.apk \
+            --out dist/AudioDeDRM-Android-0.1.1-arm64.apk \
             "$RUNNER_TEMP/unsigned-aligned.apk"
-          "$BT/apksigner" verify --verbose dist/AudioDeDRM-Android-0.1.0-arm64.apk | head -8
-          "$BT/aapt" dump badging dist/AudioDeDRM-Android-0.1.0-arm64.apk | head -3
+          "$BT/apksigner" verify --verbose dist/AudioDeDRM-Android-0.1.1-arm64.apk | head -8
+          "$BT/aapt" dump badging dist/AudioDeDRM-Android-0.1.1-arm64.apk | head -3
           ls -lh dist
 
       - name: Upload APK

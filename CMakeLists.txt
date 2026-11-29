@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(AudioDeDRMAndroid VERSION 0.1.0 LANGUAGES C CXX)
+project(AudioDeDRMAndroid VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -53,7 +53,7 @@ if(ANDROID)
         QT_ANDROID_APP_NAME "AudioDeDRM"
         QT_ANDROID_PACKAGE_NAME "io.github.suzukamura.audiodedrm"
         QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
-        QT_ANDROID_VERSION_CODE "1"
+        QT_ANDROID_VERSION_CODE "2"
         QT_ANDROID_COMPILE_SDK_VERSION "34"
         QT_ANDROID_TARGET_SDK_VERSION "34"
         QT_ANDROID_MIN_SDK_VERSION "23"
