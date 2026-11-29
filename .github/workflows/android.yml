@@ -44,6 +44,7 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0" \
             "ndk;26.1.10909125" "cmake;3.22.1"
+          rm -rf "$ANDROID_SDK_ROOT/platforms/android-36-ext19"
           test -f "$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
           echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
 
