@@ -14,7 +14,8 @@ AudioDeDRM 的 Android 移植，基于 Qt 6 Widgets，复用桌面版的 KGM / N
 
 ## 安装
 
-从 Releases 下载 arm64 APK（需要 Android 8.0+）：
+从 [Releases](https://github.com/suzukamura/AudioDeDRM-Android/releases/tag/v0.1.0)
+下载 arm64 APK（最低 Android 6.0）：
 
 ```text
 AudioDeDRM-Android-0.1.0-arm64.apk
