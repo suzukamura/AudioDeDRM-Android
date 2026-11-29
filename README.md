@@ -46,8 +46,8 @@ GitHub Actions 会构建 arm64 debug APK，见 `.github/workflows/android.yml`�
 手动命令示例：
 
 ```bash
-export QT_HOST=$HOME/Qt/6.8.3/gcc_64
-export QT_ANDROID=$HOME/Qt/6.8.3/android_arm64_v8a
+export QT_HOST=$HOME/Qt/6.7.3/gcc_64
+export QT_ANDROID=$HOME/Qt/6.7.3/android_arm64_v8a
 cmake -S . -B build -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$QT_ANDROID/lib/cmake/Qt6/qt.toolchain.cmake" \
   -DQT_HOST_PATH="$QT_HOST" \
