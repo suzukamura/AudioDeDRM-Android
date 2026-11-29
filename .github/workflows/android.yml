@@ -59,6 +59,19 @@ jobs:
           echo "QT_HOST=$HOME/Qt/6.7.3/gcc_64" >> "$GITHUB_ENV"
           echo "QT_ANDROID=$HOME/Qt/6.7.3/android_arm64_v8a" >> "$GITHUB_ENV"
 
+      - name: Configure Gradle mirrors
+        run: |
+          mkdir -p "$HOME/.gradle"
+          cat > "$HOME/.gradle/init.gradle" <<'GRADLE'
+          allprojects {
+              repositories {
+                  maven { url 'https://maven.aliyun.com/repository/central' }
+                  maven { url 'https://maven.aliyun.com/repository/google' }
+                  maven { url 'https://maven.aliyun.com/repository/public' }
+              }
+          }
+          GRADLE
+
       - name: Build APK
         run: |
           set -e
