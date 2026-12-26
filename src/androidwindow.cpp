@@ -22,10 +22,50 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+#ifdef Q_OS_ANDROID
+#include <QJniObject>
+#include <QNativeInterface>
+#endif
+
 #include <algorithm>
 #include <string>
 
 namespace {
+
+#ifdef Q_OS_ANDROID
+bool ensureDownloadPermission()
+{
+    QJniObject context = QNativeInterface::QAndroidApplication::context();
+    return QJniObject::callStaticMethod<jboolean>(
+        "io/github/suzukamura/audiodedrm/MediaStoreHelper",
+        "ensurePermission", "(Landroid/content/Context;)Z", context.object());
+}
+
+QString publishToDownloads(const QString &path)
+{
+    QJniObject context = QNativeInterface::QAndroidApplication::context();
+    QJniObject result = QJniObject::callStaticObjectMethod(
+        "io/github/suzukamura/audiodedrm/MediaStoreHelper",
+        "publishFile",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        context.object(),
+        QJniObject::fromString(path).object(),
+        QJniObject::fromString(QFileInfo(path).fileName()).object());
+    if (result.isValid())
+        return result.toString();
+    return {};
+}
+#else
+bool ensureDownloadPermission()
+{
+    return true;
+}
+
+QString publishToDownloads(const QString &)
+{
+    return {};
+}
+#endif
 
 QString safeFileName(QString name, int sequence)
 {
@@ -64,8 +104,8 @@ AndroidWindow::AndroidWindow(QWidget *parent) : QMainWindow(parent)
     layout->addWidget(title);
 
     auto *hint = new QLabel(
-        tr("支持 KGM / NCM / QMC / 汽水音乐。文件在本机解密，输出保存在应用目录，"
-           "完成后可分享。"),
+        tr("支持 KGM / NCM / QMC / 汽水音乐。文件在本机解密，输出保存到 "
+           "/sdcard/Download/addrm/（自动创建），完成后可分享。"),
         central);
     hint->setWordWrap(true);
     layout->addWidget(hint);
@@ -219,6 +259,13 @@ void AndroidWindow::startDecrypt()
         return;
     }
 
+    if (!ensureDownloadPermission()) {
+        m_status->setText(tr("请授予存储权限后重试"));
+        return;
+    }
+
+    // Worker writes to a private temporary directory; each finished file is
+    // published to Download/addrm through MediaStore (Android 10+).
     const QString outputDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
                             + QStringLiteral("/outputs");
     if (!QDir().mkpath(outputDir)) {
@@ -227,6 +274,7 @@ void AndroidWindow::startDecrypt()
     }
 
     m_lastOutput.clear();
+    m_publicSaveFailed = false;
     m_shareButton->setEnabled(false);
     m_progress->setValue(0);
     setBusy(true);
@@ -264,7 +312,15 @@ void AndroidWindow::onFileFinished(int, bool ok, const QString &message,
 {
     if (ok) {
         m_lastOutput = outputPath;
-        m_status->setText(tr("完成：%1").arg(QFileInfo(outputPath).fileName()));
+        const QString published = publishToDownloads(outputPath);
+        if (published.isEmpty()) {
+            m_publicSaveFailed = true;
+            m_status->setText(tr("完成：%1（写入 Download/addrm 失败，可先分享临时文件）")
+                                  .arg(QFileInfo(outputPath).fileName()));
+        } else {
+            m_status->setText(tr("完成：%1（已保存到 /sdcard/Download/addrm/）")
+                                  .arg(QFileInfo(outputPath).fileName()));
+        }
     } else {
         m_status->setText(tr("失败：%1").arg(message));
     }
@@ -273,7 +329,15 @@ void AndroidWindow::onFileFinished(int, bool ok, const QString &message,
 void AndroidWindow::onAllFinished(int successCount, int failureCount, qint64)
 {
     m_progress->setValue(100);
-    m_status->setText(tr("完成：成功 %1 个，失败 %2 个").arg(successCount).arg(failureCount));
+    if (m_publicSaveFailed) {
+        m_status->setText(tr("完成：成功 %1 个，失败 %2 个；部分文件未能写入 "
+                             "/sdcard/Download/addrm/")
+                              .arg(successCount).arg(failureCount));
+    } else {
+        m_status->setText(tr("完成：成功 %1 个，失败 %2 个；文件已保存到 "
+                             "/sdcard/Download/addrm/")
+                              .arg(successCount).arg(failureCount));
+    }
     m_shareButton->setEnabled(!m_lastOutput.isEmpty());
 }
 

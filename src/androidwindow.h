@@ -50,5 +50,6 @@ private:
     QThread *m_thread = nullptr;
     DecryptWorker *m_worker = nullptr;
     bool m_busy = false;
+    bool m_publicSaveFailed = false;
     int m_inputSequence = 0;
 };

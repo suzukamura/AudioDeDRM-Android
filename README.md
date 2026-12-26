@@ -10,15 +10,15 @@ AudioDeDRM 的 Android 移植，基于 Qt 6 Widgets，复用桌面版的 KGM / N
 - QQ 音乐 QMC（v1/v2）
 - 汽水音乐 CENC MP4（需要 PlayAuth 或 32 位 hex 密钥）
 - Android Storage Access Framework 选择文件
-- 解密结果保存在应用私有目录，通过系统分享/打开
+- 解密结果保存到公共目录 `/sdcard/Download/addrm/`（自动创建）
 
 ## 安装
 
-从 [Releases](https://github.com/suzukamura/AudioDeDRM-Android/releases/tag/v0.1.1)
+从 [Releases](https://github.com/suzukamura/AudioDeDRM-Android/releases/tag/v0.1.2)
 下载 arm64 APK（最低 Android 6.0）：
 
 ```text
-AudioDeDRM-Android-0.1.1-arm64.apk
+AudioDeDRM-Android-0.1.2-arm64.apk
 ```
 
 允许“安装未知来源应用”后安装。
@@ -28,10 +28,11 @@ AudioDeDRM-Android-0.1.1-arm64.apk
 1. 点击“选择文件”，通过系统文件选择器选任意文件（可多选，不加扩展名过滤）；
 2. 汽水音乐在“汽水密钥”填入 PlayAuth 或 32 位 hex；
 3. 点击“开始解锁”；
-4. 完成后点击“分享结果”，用音乐播放器打开或发送到其他应用。
+4. 完成后在 `/sdcard/Download/addrm/` 找到文件，也可点击“分享结果”。
 
-Android 的 SAF 会把文件复制到应用缓存再解密；输出位于应用私有目录，不直接写入
-公共音乐库，避免 scoped storage 权限问题。
+Android 的 SAF 会把文件复制到应用缓存再解密。Android 10+ 通过 MediaStore 写入
+`Download/addrm/`，不需要“所有文件访问”权限；Android 6–9 首次运行会请求存储权限。
+应用内仍保留一份临时副本用于“分享结果”。
 
 ## 构建
 
@@ -62,7 +63,7 @@ cmake --build build --target apk --parallel
 
 - 仅 arm64-v8a APK；未签名（debug）版本需要允许未知来源；
 - 汽水音乐需要每首曲目的 PlayAuth/密钥，文件本身不带 key；
-- 输出在应用私有目录，通过分享保存到公共目录；
+- Android 10+ 使用 MediaStore 写公共 Download；Android 6–9 需要存储权限；
 - 不支持桌面版的文件夹批量扫描/输出目录选择。
 
 ## 许可证
